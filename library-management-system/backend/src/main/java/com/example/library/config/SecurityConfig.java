@@ -20,6 +20,14 @@ public class SecurityConfig {
  @Bean SecurityFilterChain filterChain(HttpSecurity http,JwtFilter jwt)throws Exception{
   return http.csrf(c->c.disable()).cors(c->{}).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
    .authorizeHttpRequests(a->a.requestMatchers("/api/auth/**").permitAll().requestMatchers(HttpMethod.GET,"/api/books/**").permitAll()
+    .requestMatchers(HttpMethod.POST,"/api/books/{id}/borrow").authenticated()
+    .requestMatchers(HttpMethod.POST,"/api/books/{id}/wishlist").authenticated()
+    .requestMatchers(HttpMethod.GET,"/api/wishlist").authenticated()
+    .requestMatchers(HttpMethod.POST,"/api/books/{id}/review").authenticated()
+    .requestMatchers(HttpMethod.GET,"/api/books/{id}/reviews").permitAll()
+    .requestMatchers(HttpMethod.DELETE,"/api/reviews/{id}").authenticated()
+    .requestMatchers(HttpMethod.POST,"/api/books/{id}/reading-progress").authenticated()
+    .requestMatchers(HttpMethod.GET,"/api/books/{id}/reading-progress").authenticated()
     .requestMatchers("/api/transactions/my").hasRole("STUDENT")
     .requestMatchers("/api/**").hasAnyRole("ADMIN","LIBRARIAN").anyRequest().authenticated())
    .addFilterBefore(jwt,UsernamePasswordAuthenticationFilter.class).build();
